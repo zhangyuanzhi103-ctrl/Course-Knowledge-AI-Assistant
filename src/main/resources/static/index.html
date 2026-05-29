@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Academic Intelligence - 课程资料智能问答</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+        :root {
+            --background: #f8f9ff;
+            --surface: #ffffff;
+            --surface-low: #eff4ff;
+            --surface-container: #e6eeff;
+            --surface-high: #dce9ff;
+            --ink: #0d1c2e;
+            --muted: #43474e;
+            --line: #c4c6cf;
+            --line-soft: #dce4f2;
+            --primary: #002045;
+            --primary-container: #1a365d;
+            --primary-soft: #d6e3ff;
+            --accent: #00687a;
+            --accent-bright: #57dffe;
+            --danger: #ba1a1a;
+            --shadow: 0 12px 30px rgba(26, 54, 93, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background: var(--background);
+            font-family: Inter, "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 300px minmax(0, 1fr);
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 32px 16px 24px;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+        }
+
+        .brand {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            padding: 0 8px 52px;
+            overflow: hidden;
+        }
+
+        .brand-mark,
+        .ai-mark {
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: var(--primary);
+            box-shadow: 0 12px 24px rgba(0, 32, 69, 0.18);
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 42px;
+            border-radius: 7px;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            margin: -6px 0 8px;
+            color: var(--primary);
+            font-family: "Hanken Grotesk", Inter, "Microsoft YaHei", sans-serif;
+            font-size: 29px;
+            font-weight: 700;
+            line-height: 1.12;
+            max-width: 190px;
+            overflow-wrap: anywhere;
+        }
+
+        .brand-subtitle,
+        .mono {
+            font-family: "JetBrains Mono", Consolas, monospace;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-subtitle {
+            color: #1d2123;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .nav {
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 14px;
+            border-radius: 4px;
+            color: #1d2123;
+            background: transparent;
+            text-align: left;
+            transition: 160ms ease;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-low);
+        }
+
+        .nav-item.active {
+            color: #fff;
+            background: var(--primary-container);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-icon {
+            width: 26px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .sidebar-spacer {
+            flex: 1;
+        }
+
+        .new-analysis {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 52px;
+            margin-bottom: 28px;
+            border-radius: 6px;
+            color: #fff;
+            background: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            color: #1d2123;
+            font-size: 14px;
+        }
+
+        .workspace {
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 0 28px;
+            background: rgba(248, 249, 255, 0.92);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(14px);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .global-search {
+            width: min(560px, 100%);
+            height: 54px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 18px;
+            border-radius: 14px;
+            background: var(--surface-low);
+        }
+
+        .global-search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            color: var(--ink);
+            background: transparent;
+            font-size: 15px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            color: #1d2123;
+            white-space: nowrap;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            color: var(--ink);
+            background: transparent;
+        }
+
+        .icon-button:hover {
+            background: var(--surface-low);
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-left: 20px;
+            border-left: 1px solid var(--line);
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            font-weight: 700;
+        }
+
+        .content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 28px 30px;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .qa-layout {
+            display: grid;
+            grid-template-columns: minmax(320px, 0.36fr) minmax(0, 0.64fr);
+            gap: 30px;
+            min-height: calc(100vh - 140px);
+        }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 28px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 0;
+            color: var(--primary);
+            font-family: "Hanken Grotesk", Inter, "Microsoft YaHei", sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .ai-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            font-size: 18px;
+        }
+
+        .upload-control {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .primary-button,
+        .secondary-button,
+        .danger-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 0 14px;
+            border-radius: 4px;
+            font-weight: 600;
+            transition: 160ms ease;
+        }
+
+        .primary-button {
+            color: #fff;
+            background: var(--primary);
+        }
+
+        .primary-button:hover {
+            background: #092d5d;
+        }
+
+        .secondary-button {
+            border: 1px solid var(--line);
+            color: var(--primary);
+            background: var(--surface);
+        }
+
+        .danger-button {
+            color: #fff;
+            background: var(--danger);
+        }
+
+        .kb-body {
+            padding: 24px 28px;
+        }
+
+        .document-search {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            padding: 0 16px;
+            border-radius: 5px;
+            background: var(--surface-low);
+        }
+
+        .document-search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            color: var(--ink);
+            background: transparent;
+            font-size: 15px;
+        }
+
+        .doc-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .doc-item {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 14px;
+            min-height: 80px;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--surface);
+        }
+
+        .doc-item:hover {
+            border-color: #9fb0cf;
+            box-shadow: 0 8px 18px rgba(26, 54, 93, 0.07);
+        }
+
+        .doc-icon {
+            color: var(--primary);
+            font-size: 24px;
+        }
+
+        .doc-name {
+            overflow: hidden;
+            color: #0b1220;
+            font-size: 16px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .doc-meta {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 5px;
+            color: var(--primary);
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+        .status-dot.pending {
+            background: #74777f;
+        }
+
+        .chat-panel {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            min-height: calc(100vh - 140px);
+        }
+
+        .session-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 28px;
+            padding: 0 14px;
+            border-radius: 999px;
+            color: #00556a;
+            background: #bfe7ff;
+            font-size: 14px;
+        }
+
+        .chat-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .conversation {
+            min-height: 320px;
+            overflow: auto;
+            padding: 30px;
+            background: linear-gradient(180deg, #fbfcff 0%, #f5f8ff 100%);
+        }
+
+        .message {
+            max-width: min(720px, 82%);
+            margin-bottom: 24px;
+        }
+
+        .message.user {
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bubble {
+            display: inline-block;
+            padding: 18px 22px;
+            border-radius: 12px;
+            white-space: pre-wrap;
+            text-align: left;
+            line-height: 1.75;
+        }
+
+        .user .bubble {
+            border-top-right-radius: 4px;
+            color: #fff;
+            background: var(--primary);
+            font-size: 18px;
+        }
+
+        .assistant .bubble {
+            border-left: 4px solid var(--accent);
+            border-top-left-radius: 4px;
+            color: #1d2123;
+            background: var(--surface);
+            box-shadow: 0 8px 20px rgba(26, 54, 93, 0.06);
+        }
+
+        .time {
+            margin-top: 6px;
+            color: #5d6470;
+            font-size: 13px;
+        }
+
+        .composer-wrap {
+            padding: 30px;
+            border-top: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .composer {
+            min-height: 190px;
+            display: grid;
+            grid-template-rows: minmax(110px, 1fr) auto;
+            padding: 26px;
+            border-radius: 16px;
+            background: var(--surface-container);
+        }
+
+        .composer textarea {
+            width: 100%;
+            min-height: 104px;
+            border: 0;
+            outline: 0;
+            resize: vertical;
+            color: var(--ink);
+            background: transparent;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        .composer-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .send-button {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            color: #fff;
+            background: var(--primary);
+            font-size: 24px;
+        }
+
+        .send-button:disabled {
+            cursor: not-allowed;
+            background: #8a94a7;
+        }
+
+        .ai-note {
+            margin-top: 8px;
+            color: #74777f;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .page-card {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .page-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 24px 28px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .page-card-header h2 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 24px;
+        }
+
+        .page-card-body {
+            padding: 24px 28px 30px;
+        }
+
+        .manager-list,
+        .api-grid,
+        .project-grid,
+        .record-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .manager-list {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+
+        .manager-card,
+        .api-item,
+        .project-item,
+        .record-item {
+            border: 1px solid var(--line-soft);
+            border-radius: 8px;
+            background: #fff;
+            padding: 18px;
+        }
+
+        .manager-card h3,
+        .project-item h3 {
+            margin: 0 0 10px;
+            color: #0b1220;
+            font-size: 17px;
+            word-break: break-all;
+        }
+
+        .muted {
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 14px;
+        }
+
+        .preview {
+            max-height: 132px;
+            overflow: auto;
+            margin: 14px 0;
+            padding: 12px;
+            border-radius: 6px;
+            color: #293241;
+            background: var(--surface-low);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .api-grid,
+        .project-grid {
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+
+        .method {
+            display: inline-flex;
+            align-items: center;
+            min-width: 60px;
+            justify-content: center;
+            padding: 5px 8px;
+            border-radius: 999px;
+            color: #fff;
+            background: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .method.post {
+            background: var(--primary-container);
+        }
+
+        .method.delete {
+            background: var(--danger);
+        }
+
+        .api-path {
+            display: block;
+            margin: 12px 0 8px;
+            color: var(--primary);
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            max-width: min(420px, calc(100vw - 48px));
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--ink);
+            background: #fff;
+            box-shadow: 0 18px 40px rgba(26, 54, 93, 0.14);
+            transform: translateY(16px);
+            opacity: 0;
+            pointer-events: none;
+            transition: 180ms ease;
+            z-index: 20;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .empty {
+            padding: 28px;
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            color: var(--muted);
+            background: var(--surface-low);
+            text-align: center;
+        }
+
+        @media (max-width: 1080px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                height: auto;
+                padding: 20px;
+            }
+
+            .brand {
+                padding-bottom: 22px;
+            }
+
+            .sidebar-spacer,
+            .new-analysis,
+            .sidebar-link {
+                display: none;
+            }
+
+            .nav {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+
+            .topbar {
+                top: 0;
+            }
+
+            .qa-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-panel {
+                min-height: 720px;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                height: auto;
+                align-items: stretch;
+                flex-direction: column;
+                padding: 16px;
+            }
+
+            .top-actions {
+                justify-content: space-between;
+            }
+
+            .content {
+                padding: 18px 14px 24px;
+            }
+
+            .nav {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .brand-title {
+                font-size: 28px;
+            }
+
+            .panel-header,
+            .kb-body,
+            .conversation,
+            .composer-wrap,
+            .page-card-header,
+            .page-card-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .panel-header,
+            .page-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .message {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">◇</div>
+            <div>
+                <h1 class="brand-title">Academic<br />Intelligence</h1>
+                <div class="brand-subtitle">Institutional Access</div>
+            </div>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+            <button class="nav-item active" type="button" data-view="qa">
+                <span class="nav-icon">▣</span>
+                <span>知识问答</span>
+            </button>
+            <button class="nav-item" type="button" data-view="docs">
+                <span class="nav-icon">▤</span>
+                <span>文档管理</span>
+            </button>
+            <button class="nav-item" type="button" data-view="api">
+                <span class="nav-icon">⌁</span>
+                <span>接口演示</span>
+            </button>
+            <button class="nav-item" type="button" data-view="project">
+                <span class="nav-icon">◎</span>
+                <span>项目展示</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <button class="new-analysis" type="button" onclick="newAnalysis()">＋ New Analysis</button>
+        <div class="sidebar-link"><span class="nav-icon">?</span><span>Support</span></div>
+        <div class="sidebar-link"><span class="nav-icon">↺</span><span>Archive</span></div>
+    </aside>
+
+    <div class="workspace">
+        <header class="topbar">
+            <label class="global-search" for="globalSearch">
+                <span>⌕</span>
+                <input id="globalSearch" type="search" placeholder="Global search..." autocomplete="off" />
+            </label>
+            <div class="top-actions">
+                <button class="icon-button" type="button" title="通知">♧</button>
+                <button class="icon-button" type="button" title="设置">⚙</button>
+                <div class="user">
+                    <div class="avatar" id="avatar">AI</div>
+                    <span class="mono" id="currentUser">已登录</span>
+                    <button class="secondary-button" type="button" onclick="logout()">退出</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="content">
+            <section id="view-qa" class="view active">
+                <div class="qa-layout">
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Knowledge Base</h2>
+                            <div>
+                                <input class="upload-control" type="file" id="fileInput" />
+                                <button class="primary-button" type="button" onclick="chooseFile()">⇧ Upload File</button>
+                            </div>
+                        </div>
+                        <div class="kb-body">
+                            <label class="document-search" for="documentSearch">
+                                <span>≡</span>
+                                <input id="documentSearch" type="search" placeholder="Search documents..." autocomplete="off" />
+                            </label>
+                            <div id="docList" class="doc-list">
+                                <div class="empty">正在加载知识库文档...</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel chat-panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><span class="ai-mark">⌘</span>AI Assistant</h2>
+                            <div class="chat-actions">
+                                <span class="session-chip" id="sessionChip">Session: Course Knowledge</span>
+                                <button class="icon-button" type="button" onclick="loadRecentRecords()" title="刷新记录">↻</button>
+                            </div>
+                        </div>
+
+                        <div class="conversation" id="conversation">
+                            <div class="message user">
+                                <div class="bubble">这个系统如何基于课程资料进行 RAG 问答？</div>
+                                <div class="time">示例问题</div>
+                            </div>
+                            <div class="message assistant">
+                                <div class="bubble">上传课程资料后，系统会先检索知识库中的相关片段，再把片段与问题一起交给大模型生成回答。你可以在下方输入问题开始测试。</div>
+                            </div>
+                        </div>
+
+                        <div class="composer-wrap">
+                            <div class="composer">
+                                <textarea id="questionInput" placeholder="Ask about your documents..."></textarea>
+                                <div class="composer-footer">
+                                    <div>
+                                        <button class="icon-button" type="button" onclick="chooseFile()" title="上传附件">⌘</button>
+                                        <button class="secondary-button" type="button" onclick="fillDemoQuestion()">示例</button>
+                                        <button class="secondary-button" type="button" onclick="clearConversation()">清空</button>
+                                    </div>
+                                    <button class="send-button" id="askBtn" type="button" onclick="askKnowledgeQuestion()" title="发送">▷</button>
+                                </div>
+                            </div>
+                            <div class="ai-note">AI can make mistakes. Verify important information with your sources.</div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="view-docs" class="view">
+                <div class="page-card">
+                    <div class="page-card-header">
+                        <div>
+                            <h2>文档管理</h2>
+                            <div class="muted">查看、刷新和删除已进入知识库的课程资料。</div>
+                        </div>
+                        <button class="primary-button" type="button" onclick="loadManageDocuments()">刷新列表</button>
+                    </div>
+                    <div class="page-card-body">
+                        <div id="docManageList" class="manager-list">
+                            <div class="empty">正在加载文档...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-api" class="view">
+                <div class="page-card">
+                    <div class="page-card-header">
+                        <div>
+                            <h2>接口演示</h2>
+                            <div class="muted">当前前端主要调用的后端接口。</div>
+                        </div>
+                    </div>
+                    <div class="page-card-body">
+                        <div class="api-grid">
+                            <div class="api-item"><span class="method post">POST</span><span class="api-path">/ai/knowledge/upload</span><div class="muted">上传课程资料文件，保存到知识库。</div></div>
+                            <div class="api-item"><span class="method">GET</span><span class="api-path">/ai/knowledge/list</span><div class="muted">查询当前知识库中已经上传的全部文档。</div></div>
+                            <div class="api-item"><span class="method post">POST</span><span class="api-path">/ai/knowledge/chat</span><div class="muted">根据问题检索知识库资料，并调用大模型生成回答。</div></div>
+                            <div class="api-item"><span class="method delete">DELETE</span><span class="api-path">/ai/knowledge/{id}</span><div class="muted">删除指定知识库文档，并清理相关缓存。</div></div>
+                            <div class="api-item"><span class="method">GET</span><span class="api-path">/ai/records/recent</span><div class="muted">读取最近问答记录，用于展示会话历史。</div></div>
+                            <div class="api-item"><span class="method post">POST</span><span class="api-path">/auth/login</span><div class="muted">登录后返回 JWT，前端通过 Authorization 请求受保护接口。</div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-project" class="view">
+                <div class="page-card">
+                    <div class="page-card-header">
+                        <div>
+                            <h2>项目展示</h2>
+                            <div class="muted">一个以 Java 后端为核心的课程资料智能问答项目。</div>
+                        </div>
+                    </div>
+                    <div class="page-card-body">
+                        <div class="project-grid">
+                            <div class="project-item"><h3>项目名称</h3><div class="muted">基于 Spring Boot + RAG 的课程资料智能问答系统。</div></div>
+                            <div class="project-item"><h3>技术栈</h3><div class="muted">Spring Boot、MyBatis、MySQL、Redis、AOP、统一异常处理、大模型接口、HTML/CSS/JavaScript。</div></div>
+                            <div class="project-item"><h3>核心功能</h3><div class="muted">资料上传、知识库管理、资料检索、AI 问答、问答记录保存、Redis 缓存加速。</div></div>
+                            <div class="project-item"><h3>后端亮点</h3><div class="muted">Controller / Service / Mapper 分层清晰，统一返回结构，统一异常处理，AOP 日志记录。</div></div>
+                            <div class="project-item"><h3>性能优化</h3><div class="muted">对知识库问答结果进行 Redis 缓存，重复问题优先读取缓存，减少大模型调用次数。</div></div>
+                            <div class="project-item"><h3>简历描述</h3><div class="muted">独立设计并实现课程资料智能问答系统，支持资料上传、知识库检索、AI 问答、缓存优化和接口统一治理。</div></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const baseUrl = "";
+    let documentsCache = [];
+
+    function getToken() {
+        return localStorage.getItem("jwtToken");
+    }
+
+    function authHeaders(headers) {
+        return Object.assign({}, headers || {}, {
+            "Authorization": "Bearer " + getToken()
+        });
+    }
+
+    function logout() {
+        localStorage.removeItem("jwtToken");
+        localStorage.removeItem("jwtExpiresAt");
+        localStorage.removeItem("jwtUsername");
+        window.location.href = "/login.html?logout";
+    }
+
+    function requireJson(response) {
+        if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem("jwtToken");
+            window.location.href = "/login.html";
+            throw new Error("NOT_LOGIN");
+        }
+
+        return response.json();
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.innerText = message;
+        toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function loadCurrentUser() {
+        fetch(baseUrl + "/auth/me", {
+            headers: authHeaders()
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                if (res.code === 1 && res.data && res.data.username) {
+                    const username = res.data.username;
+                    document.getElementById("currentUser").innerText = username;
+                    document.getElementById("avatar").innerText = username.substring(0, 2).toUpperCase();
+                }
+            })
+            .catch(() => {});
+    }
+
+    function switchView(viewName) {
+        document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+        document.getElementById("view-" + viewName).classList.add("active");
+
+        document.querySelectorAll(".nav-item").forEach(item => {
+            item.classList.toggle("active", item.dataset.view === viewName);
+        });
+
+        if (viewName === "qa") {
+            loadDocuments();
+        }
+
+        if (viewName === "docs") {
+            loadManageDocuments();
+        }
+    }
+
+    function chooseFile() {
+        document.getElementById("fileInput").click();
+    }
+
+    function uploadKnowledgeFile() {
+        const fileInput = document.getElementById("fileInput");
+        const file = fileInput.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        showToast("正在上传 " + file.name + "...");
+
+        fetch(baseUrl + "/ai/knowledge/upload", {
+            method: "POST",
+            headers: authHeaders(),
+            body: formData
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                if (res.code === 1) {
+                    showToast(res.data || "上传成功");
+                    fileInput.value = "";
+                    loadDocuments();
+                    loadManageDocuments();
+                } else {
+                    showToast(res.message || "上传失败");
+                }
+            })
+            .catch(error => {
+                showToast("上传失败：" + error.message);
+            });
+    }
+
+    function loadDocuments() {
+        const docList = document.getElementById("docList");
+        docList.innerHTML = '<div class="empty">正在加载知识库文档...</div>';
+
+        fetch(baseUrl + "/ai/knowledge/list", {
+            headers: authHeaders()
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                if (res.code !== 1) {
+                    docList.innerHTML = '<div class="empty">' + escapeHtml(res.message || "加载失败") + '</div>';
+                    return;
+                }
+
+                documentsCache = res.data || [];
+                renderDocumentList(docList, documentsCache, false);
+                updateSessionChip();
+            })
+            .catch(error => {
+                docList.innerHTML = '<div class="empty">加载失败：' + escapeHtml(error.message) + '</div>';
+            });
+    }
+
+    function loadManageDocuments() {
+        const docManageList = document.getElementById("docManageList");
+        docManageList.innerHTML = '<div class="empty">正在加载文档...</div>';
+
+        fetch(baseUrl + "/ai/knowledge/list", {
+            headers: authHeaders()
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                if (res.code !== 1) {
+                    docManageList.innerHTML = '<div class="empty">' + escapeHtml(res.message || "加载失败") + '</div>';
+                    return;
+                }
+
+                documentsCache = res.data || [];
+                renderDocumentList(docManageList, documentsCache, true);
+                updateSessionChip();
+            })
+            .catch(error => {
+                docManageList.innerHTML = '<div class="empty">加载失败：' + escapeHtml(error.message) + '</div>';
+            });
+    }
+
+    function renderDocumentList(container, documents, manageMode) {
+        const keyword = (manageMode ? "" : document.getElementById("documentSearch").value.trim().toLowerCase());
+        const filtered = keyword
+            ? documents.filter(doc => String(doc.fileName || "").toLowerCase().includes(keyword) || String(doc.content || "").toLowerCase().includes(keyword))
+            : documents;
+
+        if (!filtered || filtered.length === 0) {
+            container.innerHTML = '<div class="empty">暂无文档，请先上传课程资料。</div>';
+            return;
+        }
+
+        if (manageMode) {
+            container.innerHTML = filtered.map(doc => {
+                const content = doc.content ? doc.content : "暂无内容";
+                const shortContent = content.length > 220 ? content.substring(0, 220) + "..." : content;
+                return `
+                    <article class="manager-card">
+                        <h3>${escapeHtml(doc.fileName || "未命名文档")}</h3>
+                        <div class="muted">文档 ID：${escapeHtml(doc.id)}<br />上传时间：${escapeHtml(doc.createTime || "暂无")}</div>
+                        <div class="preview">${escapeHtml(shortContent)}</div>
+                        <button class="danger-button" type="button" onclick="deleteDocument(${Number(doc.id)})">删除文档</button>
+                    </article>
+                `;
+            }).join("");
+            return;
+        }
+
+        container.innerHTML = filtered.map(doc => {
+            const fileName = doc.fileName || "未命名文档";
+            const isPending = !doc.content;
+            return `
+                <article class="doc-item" title="${escapeHtml(fileName)}">
+                    <div class="doc-icon">${fileName.toLowerCase().endsWith(".pdf") ? "▣" : "▤"}</div>
+                    <div>
+                        <div class="doc-name">${escapeHtml(fileName)}</div>
+                        <div class="doc-meta"><span class="status-dot ${isPending ? "pending" : ""}"></span>Status: ${isPending ? "Pending" : "Indexed"}</div>
+                    </div>
+                    <button class="icon-button" type="button" onclick="deleteDocument(${Number(doc.id)})" title="删除">×</button>
+                </article>
+            `;
+        }).join("");
+    }
+
+    function updateSessionChip() {
+        const count = documentsCache.length;
+        document.getElementById("sessionChip").innerText = count > 0
+            ? "Session: " + count + " Knowledge Files"
+            : "Session: Course Knowledge";
+    }
+
+    function askKnowledgeQuestion() {
+        const questionInput = document.getElementById("questionInput");
+        const askBtn = document.getElementById("askBtn");
+        const question = questionInput.value.trim();
+
+        if (!question) {
+            showToast("问题不能为空。");
+            return;
+        }
+
+        appendMessage("user", question, nowTime());
+        questionInput.value = "";
+        askBtn.disabled = true;
+        const thinkingId = appendMessage("assistant", "AI 正在检索知识库并生成回答，请稍等...", "");
+
+        fetch(baseUrl + "/ai/knowledge/chat", {
+            method: "POST",
+            headers: authHeaders({
+                "Content-Type": "application/json"
+            }),
+            body: JSON.stringify({
+                question: question
+            })
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                const node = document.getElementById(thinkingId);
+                node.innerText = res.code === 1 ? (res.data || "暂无回答") : (res.message || "请求失败");
+            })
+            .catch(error => {
+                const node = document.getElementById(thinkingId);
+                node.innerText = "请求失败：" + error.message;
+            })
+            .finally(() => {
+                askBtn.disabled = false;
+            });
+    }
+
+    function appendMessage(role, text, time) {
+        const conversation = document.getElementById("conversation");
+        const bubbleId = "bubble-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+        const wrapper = document.createElement("div");
+        wrapper.className = "message " + role;
+        wrapper.innerHTML = `
+            <div class="bubble" id="${bubbleId}"></div>
+            ${time ? `<div class="time">${escapeHtml(time)}</div>` : ""}
+        `;
+        conversation.appendChild(wrapper);
+        document.getElementById(bubbleId).innerText = text;
+        conversation.scrollTop = conversation.scrollHeight;
+        return bubbleId;
+    }
+
+    function deleteDocument(id) {
+        if (!Number.isFinite(id)) {
+            showToast("文档 ID 无效。");
+            return;
+        }
+
+        if (!confirm("确认删除该文档吗？删除后对应缓存也会失效。")) {
+            return;
+        }
+
+        fetch(baseUrl + "/ai/knowledge/" + id, {
+            method: "DELETE",
+            headers: authHeaders()
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                showToast(res.code === 1 ? (res.data || "删除成功") : (res.message || "删除失败"));
+                loadDocuments();
+                loadManageDocuments();
+            })
+            .catch(error => {
+                showToast("删除失败：" + error.message);
+            });
+    }
+
+    function loadRecentRecords() {
+        fetch(baseUrl + "/ai/records/recent", {
+            headers: authHeaders()
+        })
+            .then(response => requireJson(response))
+            .then(res => {
+                if (res.code !== 1 || !res.data || res.data.length === 0) {
+                    showToast("暂无最近问答记录。");
+                    return;
+                }
+
+                const conversation = document.getElementById("conversation");
+                conversation.innerHTML = "";
+                res.data.slice().reverse().forEach(record => {
+                    appendMessage("user", record.question || "未命名问题", formatTime(record.createTime));
+                    appendMessage("assistant", record.answer || "暂无回答", "");
+                });
+            })
+            .catch(error => showToast("读取记录失败：" + error.message));
+    }
+
+    function fillDemoQuestion() {
+        document.getElementById("questionInput").value = "实验三需要提交什么？";
+        document.getElementById("questionInput").focus();
+    }
+
+    function clearConversation() {
+        document.getElementById("questionInput").value = "";
+        document.getElementById("conversation").innerHTML = '<div class="message assistant"><div class="bubble">已清空当前会话。你可以继续向知识库提问。</div></div>';
+    }
+
+    function newAnalysis() {
+        switchView("qa");
+        clearConversation();
+        document.getElementById("questionInput").focus();
+    }
+
+    function nowTime() {
+        return new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatTime(value) {
+        if (!value) {
+            return "";
+        }
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+            return String(value);
+        }
+
+        return date.toLocaleString("zh-CN", {
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+        item.addEventListener("click", () => switchView(item.dataset.view));
+    });
+
+    document.getElementById("fileInput").addEventListener("change", uploadKnowledgeFile);
+    document.getElementById("documentSearch").addEventListener("input", () => {
+        renderDocumentList(document.getElementById("docList"), documentsCache, false);
+    });
+    document.getElementById("globalSearch").addEventListener("input", event => {
+        document.getElementById("documentSearch").value = event.target.value;
+        switchView("qa");
+        renderDocumentList(document.getElementById("docList"), documentsCache, false);
+    });
+    document.getElementById("questionInput").addEventListener("keydown", event => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+            askKnowledgeQuestion();
+        }
+    });
+
+    window.onload = function () {
+        if (!getToken()) {
+            window.location.href = "/login.html";
+            return;
+        }
+
+        loadCurrentUser();
+        loadDocuments();
+    };
+</script>
+</body>
+</html>

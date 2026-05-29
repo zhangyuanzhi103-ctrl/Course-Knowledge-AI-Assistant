@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/ai-chat?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  data:
+    redis:
+      # Docker Desktop exposes redis-aiqa on IPv6 loopback.
+      # Windows also has a local Redis on 127.0.0.1:6379, so avoid localhost here.
+      host: "::1"
+      port: 6379
+      database: 0
+      timeout: 3000
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+ai:
+  api-key: ${DEEPSEEK_API_KEY:}
+  base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com/v1/chat/completions}
+  model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
+  timeout-ms: ${DEEPSEEK_TIMEOUT_MS:30000}
+  thinking-enabled: ${DEEPSEEK_THINKING_ENABLED:false}
+
+app:
+  security:
+    username: ${APP_LOGIN_USERNAME:admin}
+    password: ${APP_LOGIN_PASSWORD:123456}
+  jwt:
+    secret: ${APP_JWT_SECRET:ai-demo-jwt-secret-change-me-at-least-32-bytes}
+    #设置过期时间，单位为分钟，默认为120
+    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:120}
